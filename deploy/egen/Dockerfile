@@ -30,6 +30,9 @@ COPY . .
 RUN --mount=type=cache,id=egen-n8n-pnpm,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store \
  && pnpm install --frozen-lockfile
+# scripts/build-n8n.mjs runs its commands through zx, which needs bash (Alpine ships only busybox sh). Own layer, so the
+# install above stays cached.
+RUN apk add --no-cache bash
 # install + build + pruned production deploy into /src/compiled (the script's own steps).
 RUN --mount=type=cache,id=egen-n8n-pnpm,target=/pnpm/store \
     node scripts/build-n8n.mjs
