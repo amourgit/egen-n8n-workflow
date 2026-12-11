@@ -16,6 +16,7 @@ import '@/app/dev/i18nHmr';
 
 import App from '@/app/App.vue';
 import router from '@/app/router';
+import { startEgenIntegration } from '@/app/egen/egenIntegration';
 
 import { IconBodyLoaderKey } from '@n8n/design-system';
 import { loadLucideIconBody } from '@n8n/design-system/icons/lucide';
@@ -96,6 +97,9 @@ if (import.meta.env.VUE_SCAN) {
 }
 
 app.mount('#app');
+
+// Inside the EGEN Core's iframe this links n8n to it (shared navigation); anywhere else it does nothing.
+startEgenIntegration({ router, basePath: window.BASE_PATH });
 
 if (import.meta.env.DEV) {
 	void import('@/app/dev/dev-panel').then((m) => m.mountDevPanel());

@@ -199,6 +199,7 @@
   },
   "license": "LicenseRef-n8n-sustainable-use",
   "dependencies": {
+    "@egen-civitas/esm-embed-client": "0.14.0",
     "cronstrue": "catalog:"
   }
 }

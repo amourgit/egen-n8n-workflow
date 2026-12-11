@@ -1,0 +1,17 @@
+# Build context of deploy/egen/Dockerfile (BuildKit reads <Dockerfile>.dockerignore before the root .dockerignore,
+# which is a whitelist for n8n's own image flow and is left untouched so upstream merges stay clean).
+**/.git
+**/node_modules
+**/dist
+**/.turbo
+**/.DS_Store
+.github
+compiled
+# Local secrets and certificate material never enter an image
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
