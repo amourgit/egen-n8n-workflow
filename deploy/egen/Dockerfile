@@ -112,6 +112,7 @@ LABEL org.opencontainers.image.title="egen-n8n" \
 FROM nginx:${NGINX_VERSION} AS edge
 COPY deploy/egen/edge/nginx.conf /etc/nginx/conf.d/default.conf
 COPY deploy/egen/edge/embed.conf.default /etc/nginx/snippets/egen-embed.conf
+COPY deploy/egen/edge/sso/ /usr/share/nginx/egen-sso/
 COPY deploy/egen/edge/egen-config.json.template /usr/share/egen/egen-config.json.template
 COPY --chmod=755 deploy/egen/edge/40-egen-embed.sh /docker-entrypoint.d/40-egen-embed.sh
 RUN mkdir -p /usr/share/nginx/egen \
