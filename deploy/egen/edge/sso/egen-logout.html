@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>SSO</title>
+<script>
+// Déconnexion front-channel (appelée par Keycloak). XHR SYNCHRONE volontaire : l'événement `load` de cette page,
+// qu'attend Keycloak avant de poursuivre, ne survient qu'une fois la session fermée.
+(function () {
+  var x = new XMLHttpRequest();
+  x.open('POST', '/rest/logout', false);
+  x.setRequestHeader('browser-id', localStorage.getItem('n8n-browserId') || '');
+  x.send();
+})();
+</script>
