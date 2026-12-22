@@ -75,12 +75,58 @@ You now own security fixes: follow n8n's security advisories and merge promptly.
 `deploy/egen/`, `.github/workflows/egen-images.yml`, `packages/frontend/editor-ui/src/app/egen/`, two lines in
 `main.ts`, one dependency (`@egen-civitas/esm-embed-client`) in `editor-ui/package.json` and `pnpm-lock.yaml`.
 
+## Single sign-on (Keycloak / OpenID Connect)
+
+n8n delegates login to Keycloak (realm `egen`, OpenLDAP federation), like Mattermost and Penpot.
+OIDC is native (`N8N_SSO_*` env vars); no code change is needed for the flow itself.
+
+### Keycloak (once)
+
+Create a client in realm `egen`: `clientId` `n8n`, confidential (generated secret),
+`Standard flow` on, `Valid redirect URIs` = `https://n8n.example.org/rest/sso/oidc/callback`,
+`Valid post logout redirect URIs` = `https://n8n.example.org/*`.
+
+### `.env`
+
+```bash
+EGEN_OIDC_ENABLE=true
+EGEN_OIDC_MANAGED_BY_ENV=true          # SSO settings locked in the UI: everything comes from .env
+EGEN_OIDC_KEYCLOAK_URL=http://auth.egen.com/authentification   # without the realm
+EGEN_OIDC_REALM=egen
+EGEN_OIDC_N8N_CLIENT_ID=n8n
+EGEN_OIDC_N8N_CLIENT_SECRET=<client secret>
+EGEN_OIDC_JIT_PROVISIONING=true        # accounts created on first SSO login
+EGEN_OIDC_REDIRECT_LOGIN_TO_SSO=true   # login screen goes straight to Keycloak
+EGEN_OIDC_RP_INITIATED_LOGOUT=true     # logout ends the Keycloak session too
+EGEN_OIDC_ALLOW_INSECURE_HTTP=true     # required while Keycloak is plain HTTP on the LAN
+EGEN_OIDC_PROMPT=                      # none|login|consent|select_account|create (empty = select_account)
+EGEN_LICENSE_FORCE_FEATURES=feat:oidc  # report OIDC as licensed without an n8n licence (local fork)
+```
+
+The OIDC endpoints are derived from `EGEN_OIDC_KEYCLOAK_URL` + `EGEN_OIDC_REALM`; the discovery
+document is fetched at `<KEYCLOAK_URL>/realms/<REALM>/.well-known/openid-configuration`.
+
+`EGEN_LICENSE_FORCE_FEATURES` maps to `N8N_LICENSE_FORCE_ENABLED_FEATURES`, a fork addition in
+`packages/cli/src/license.ts`: listed feature ids report as enabled even without a licence.
+OIDC SSO is an Enterprise feature upstream (`feat:oidc`); without this (or a real licence) the
+`/sso/oidc/*` endpoints answer 403. Comma-separate more ids (`feat:saml`, `feat:ldap`, …) if needed.
+
+`EGEN_OIDC_ALLOW_INSECURE_HTTP` maps to `N8N_SSO_OIDC_ALLOW_INSECURE_HTTP` (`sso.config.ts` +
+`oidc.service.ee.ts`): `openid-client` refuses plain-HTTP endpoints, so the flag passes its
+`allowInsecureRequests` extension to `discovery()`. Set it back to `false` as soon as the IdP is
+reachable over HTTPS.
+
+```bash
+docker compose up -d --build n8n
+```
+
 ## Licence reminders
 
 n8n is under the Sustainable Use License (`LICENSE.md`), and files marked `.ee.` under the n8n Enterprise License
 (`LICENSE_EE.md`). Running a modified copy for your own organisation is allowed; offering n8n (or a modified n8n) to
 third parties as a service, or using enterprise features without a licence, is not. Keep the licence files in the image
-and read the terms before any commercial distribution.
+and read the terms before any commercial distribution. `EGEN_LICENSE_FORCE_FEATURES` only changes what this instance
+reports; it does not grant rights under the n8n licence terms.
 
 ## Checks
 

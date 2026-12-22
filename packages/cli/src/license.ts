@@ -64,6 +64,8 @@ export class License implements LicenseProvider {
 
 	private readonly loggedPlanNameMismatches = new Set<string>();
 
+	private readonly forcedFeatures: Set<string>;
+
 	constructor(
 		private readonly logger: Logger,
 		private readonly instanceSettings: InstanceSettings,
@@ -72,6 +74,12 @@ export class License implements LicenseProvider {
 		private readonly globalConfig: GlobalConfig,
 	) {
 		this.logger = this.logger.scoped('license');
+		this.forcedFeatures = new Set(
+			this.globalConfig.license.forceEnabledFeatures
+				.split(',')
+				.map((feature) => feature.trim())
+				.filter(Boolean),
+		);
 	}
 
 	async init({
@@ -318,6 +326,7 @@ export class License implements LicenseProvider {
 	}
 
 	isLicensed(feature: BooleanLicenseFeature) {
+		if (this.forcedFeatures.has(feature)) return true;
 		return this.manager?.hasFeatureEnabled(feature) ?? false;
 	}
 

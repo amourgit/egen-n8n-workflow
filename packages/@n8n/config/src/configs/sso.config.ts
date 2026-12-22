@@ -16,6 +16,14 @@ class OidcConfig {
 	/** Whether OIDC-based single sign-on is enabled. */
 	@Env('N8N_SSO_OIDC_LOGIN_ENABLED')
 	loginEnabled: boolean = false;
+
+	/**
+	 * Whether to allow plain-HTTP endpoints when talking to the OIDC provider.
+	 * Required for identity providers reachable only over HTTP on a private
+	 * network (for example a LAN Keycloak). Keep disabled for remote providers.
+	 */
+	@Env('N8N_SSO_OIDC_ALLOW_INSECURE_HTTP')
+	allowInsecureHttp: boolean = false;
 }
 
 @Config

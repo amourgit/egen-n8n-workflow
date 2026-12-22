@@ -247,6 +247,7 @@ export class OidcService {
 
 	async generateLoginUrl(
 		redirectUrl?: string,
+		promptOverride?: string,
 	): Promise<{ url: URL; state: string; nonce: string }> {
 		this.assertOidcLoginEnabled();
 		await this.loadOpenIdClient();
@@ -255,7 +256,7 @@ export class OidcService {
 		const state = this.generateState(false, redirectUrl);
 		const nonce = this.generateNonce();
 
-		const prompt = this.oidcConfig.prompt;
+		const prompt = promptOverride ?? this.oidcConfig.prompt;
 		const authenticationContextClassReference = this.oidcConfig.authenticationContextClassReference;
 
 		const provisioningConfig = await this.provisioningService.getConfig();
@@ -840,6 +841,11 @@ export class OidcService {
 			undefined,
 			{
 				[this.openidClient.customFetch]: customFetch,
+				// openid-client refuses non-HTTPS endpoints unless this extension is
+				// passed; gated on an explicit opt-in for LAN IdPs.
+				...(this.globalConfig.sso.oidc.allowInsecureHttp
+					? { execute: [this.openidClient.allowInsecureRequests] }
+					: {}),
 			},
 		);
 

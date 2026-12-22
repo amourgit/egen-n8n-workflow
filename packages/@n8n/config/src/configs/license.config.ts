@@ -25,4 +25,12 @@ export class LicenseConfig {
 	/** Ephemeral license certificate. See: https://github.com/n8n-io/license-management?tab=readme-ov-file#concept-ephemeral-entitlements */
 	@Env('N8N_LICENSE_CERT')
 	cert: string = '';
+
+	/**
+	 * Comma-separated license feature ids (for example `feat:oidc,feat:saml`)
+	 * that n8n reports as enabled even when no license is installed. Intended
+	 * for self-hosted forks that ship licensed modules.
+	 */
+	@Env('N8N_LICENSE_FORCE_ENABLED_FEATURES')
+	forceEnabledFeatures: string = '';
 }

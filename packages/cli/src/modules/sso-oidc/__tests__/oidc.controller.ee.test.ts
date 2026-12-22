@@ -649,6 +649,34 @@ describe('OidcController', () => {
 			expect(oidcService.generateLoginUrl).toHaveBeenCalledWith('/');
 		});
 
+		test('Should forward prompt=none to the login URL generation', async () => {
+			const req = mock<Request>({ query: { prompt: 'none' } });
+			const res = mock<Response>();
+			oidcService.generateLoginUrl.mockResolvedValueOnce({
+				url: new URL('https://provider.com/auth'),
+				state: 'state_value',
+				nonce: 'nonce_value',
+			});
+
+			await controller.redirectToAuthProvider(req, res);
+
+			expect(oidcService.generateLoginUrl).toHaveBeenCalledWith('/', 'none');
+		});
+
+		test('Should ignore any prompt value other than none', async () => {
+			const req = mock<Request>({ query: { prompt: 'consent' } });
+			const res = mock<Response>();
+			oidcService.generateLoginUrl.mockResolvedValueOnce({
+				url: new URL('https://provider.com/auth'),
+				state: 'state_value',
+				nonce: 'nonce_value',
+			});
+
+			await controller.redirectToAuthProvider(req, res);
+
+			expect(oidcService.generateLoginUrl).toHaveBeenCalledWith('/');
+		});
+
 		test('Should propagate errors from OIDC service during URL generation', async () => {
 			const req = mock<Request>();
 			const res = mock<Response>();

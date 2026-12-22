@@ -57,6 +57,26 @@ services:
       GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Africa/Libreville}
       N8N_DEFAULT_LOCALE: ${N8N_DEFAULT_LOCALE:-fr}
       N8N_DIAGNOSTICS_ENABLED: ${N8N_DIAGNOSTICS_ENABLED:-false}
+      # EGEN identity : OpenID Connect via Keycloak. Les endpoints sont dérivés
+      # de EGEN_OIDC_KEYCLOAK_URL + EGEN_OIDC_REALM ; EGEN_OIDC_ENABLE vide
+      # désactive le login OIDC. N8N_SSO_MANAGED_BY_ENV verrouille la config SSO
+      # dans l'UI (comme les autres réglages, tout vient du .env).
+      N8N_SSO_MANAGED_BY_ENV: ${EGEN_OIDC_MANAGED_BY_ENV:-false}
+      N8N_SSO_OIDC_LOGIN_ENABLED: ${EGEN_OIDC_ENABLE:-false}
+      N8N_SSO_OIDC_CLIENT_ID: ${EGEN_OIDC_N8N_CLIENT_ID:-n8n}
+      N8N_SSO_OIDC_CLIENT_SECRET: ${EGEN_OIDC_N8N_CLIENT_SECRET:-}
+      N8N_SSO_OIDC_DISCOVERY_ENDPOINT: ${EGEN_OIDC_KEYCLOAK_URL:-http://auth.egen.com/authentification}/realms/${EGEN_OIDC_REALM:-egen}/.well-known/openid-configuration
+      N8N_SSO_JUST_IN_TIME_PROVISIONING: ${EGEN_OIDC_JIT_PROVISIONING:-true}
+      N8N_SSO_REDIRECT_LOGIN_TO_SSO: ${EGEN_OIDC_REDIRECT_LOGIN_TO_SSO:-true}
+      N8N_SSO_OIDC_RP_INITIATED_LOGOUT_ENABLED: ${EGEN_OIDC_RP_INITIATED_LOGOUT:-true}
+      # Requis tant que Keycloak est joint en HTTP simple (LAN) : openid-client
+      # refuse les endpoints non-HTTPS sans ce flag.
+      N8N_SSO_OIDC_ALLOW_INSECURE_HTTP: ${EGEN_OIDC_ALLOW_INSECURE_HTTP:-false}
+      # select_account = défaut n8n ; "" casserait la validation, d'où le fallback.
+      N8N_SSO_OIDC_PROMPT: ${EGEN_OIDC_PROMPT:-select_account}
+      # Features de licence rapportées comme activées même sans licence
+      # (fork local). Ex. : feat:oidc pour le SSO OIDC.
+      N8N_LICENSE_FORCE_ENABLED_FEATURES: ${EGEN_LICENSE_FORCE_FEATURES:-}
       N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
       N8N_PERSONALIZATION_ENABLED: 'false'
     volumes:
@@ -75,9 +95,21 @@ services:
       EGEN_FRAME_ANCESTORS: ${EGEN_FRAME_ANCESTORS:-}
       EGEN_PUBLIC_URL: ${EGEN_PUBLIC_URL:-}
       EGEN_APP_VERSION: ${EGEN_APP_VERSION:-1.0.0}
+    networks:
+      - default
+      - gateway-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.egen-n8n.rule=Host(`n8n.egen.com`)'
+      - 'traefik.http.routers.egen-n8n.entrypoints=web'
+      - 'traefik.http.services.egen-n8n.loadbalancer.server.port=80'
     ports:
       - '${WEB_BIND:-127.0.0.1}:${WEB_PORT:-5678}:80'
     cap_add: [CHOWN, SETGID, SETUID, NET_BIND_SERVICE]
+
+networks:
+  gateway-network:
+    external: true
 
 volumes:
   db-data:

@@ -102,10 +102,18 @@ export class OidcController {
 
 	@Get('/login', { skipAuth: true })
 	@Licensed('feat:oidc')
-	async redirectToAuthProvider(req: Request<{}, {}, {}, { redirect?: string }>, res: Response) {
+	async redirectToAuthProvider(
+		req: Request<{}, {}, {}, { redirect?: string; prompt?: string }>,
+		res: Response,
+	) {
 		// Same in-app destination the sign-in page received; the callback redirects there.
 		const redirectUrl = validateRedirectUrl(req.query.redirect ?? '');
-		const authorization = await this.oidcService.generateLoginUrl(redirectUrl);
+		// `prompt=none` : tentative de SSO silencieux (iframe cachée du Shell EGEN).
+		// Seule cette valeur est relayée — le prompt configuré s'applique sinon.
+		const promptOverride = req.query.prompt === 'none' ? 'none' : undefined;
+		const authorization = promptOverride
+			? await this.oidcService.generateLoginUrl(redirectUrl, promptOverride)
+			: await this.oidcService.generateLoginUrl(redirectUrl);
 		const { samesite, secure } = this.globalConfig.auth.cookie;
 
 		res.cookie(OIDC_STATE_COOKIE_NAME, authorization.state, {
